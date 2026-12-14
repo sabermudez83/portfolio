@@ -1,0 +1,1141 @@
+{
+  "name": "LinkedIn Editorial Autopilot (monday.com + Groq + Buffer)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                4
+              ],
+              "triggerAtHour": 16
+            }
+          ]
+        }
+      },
+      "id": "c855ea4a-62b0-4793-aacc-527118bc5446",
+      "name": "Lunes y Jueves 16h (Borradores)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        336
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8f9808d7-ced4-4ddd-8477-23835968a93e",
+      "name": "Prueba Manual / A Pedido",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        928,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-1",
+              "name": "MONDAY_BOARD_ID",
+              "value": "TU_MONDAY_BOARD_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-2",
+              "name": "COL_TEXTO_POST",
+              "value": "long_text_mm9newkf",
+              "type": "string"
+            },
+            {
+              "id": "cfg-3",
+              "name": "COL_LINK",
+              "value": "text_mm9ngzv3",
+              "type": "string"
+            },
+            {
+              "id": "cfg-4",
+              "name": "COL_ESTADO",
+              "value": "status",
+              "type": "string"
+            },
+            {
+              "id": "cfg-5",
+              "name": "COL_FEEDBACK",
+              "value": "long_text_mm9ns26p",
+              "type": "string"
+            },
+            {
+              "id": "cfg-6",
+              "name": "COL_FUENTE_URL",
+              "value": "text_mm9ngzk8",
+              "type": "string"
+            },
+            {
+              "id": "cfg-7",
+              "name": "SECONDARY_URL",
+              "value": "https://tu-sitio-empresa.com/soluciones/",
+              "type": "string"
+            },
+            {
+              "id": "cfg-8",
+              "name": "MONDAY_URL",
+              "value": "https://monday.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "23f6245d-a107-4784-85a6-605080c586fd",
+      "name": "Configuración Central",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.monday.com/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "API-Version",
+              "value": "2024-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: `query { boards(ids: [${$json.MONDAY_BOARD_ID}]) { items_page(limit: 20) { items { id name column_values { id text } } } } }` }) }}",
+        "options": {}
+      },
+      "id": "936edf4f-5c41-4ee9-88ba-cbdf7c12c0b0",
+      "name": "Leer Historial monday.com",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1376,
+        -48
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WNrk4dmJYqZVA5rK",
+          "name": "monday.com API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://monday.com/blog/",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "343e6c3a-ac5b-4b1b-ac3a-106f832fb371",
+      "name": "Fetch Blog monday.com",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://tu-sitio-empresa.com/novedades/",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "517d814b-fb1c-4603-895a-10427c9e4e77",
+      "name": "Fetch Novedades Empresa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "1bdac553-54f4-4648-b328-b98b1e086308",
+      "name": "Unir Fuentes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1824,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configuración Central').first().json;\nconst historialRaw = $('Leer Historial monday.com').first().json;\nconst items = historialRaw?.data?.boards?.[0]?.items_page?.items || [];\n\nconst titulosUsados = items.map(i => i.name);\nconst fuentesUsadas = [];\nlet postsSinLinkRecientes = 0;\n\nfor (const item of items.slice(0, 6)) {\n  const cols = item.column_values || [];\n  const fuente = cols.find(c => c.id === cfg.COL_FUENTE_URL)?.text;\n  const link = cols.find(c => c.id === cfg.COL_LINK)?.text;\n  if (fuente) fuentesUsadas.push(fuente);\n  if (!link || link.trim() === '') postsSinLinkRecientes++;\n}\n\nconst htmlMonday = $('Fetch Blog monday.com').first().json.data || '';\nconst htmlEmpresa = $('Fetch Novedades Empresa').first().json.data || '';\n\nfunction extractLinks(html, baseUrl, filterKeyword) {\n  const results = [];\n  const regex = /<a[^>]+href=[\"'](https?:\\/\\/[^\"'#]+)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi;\n  let m;\n  while ((m = regex.exec(html)) !== null) {\n    const url = m[1].trim();\n    const text = m[2].replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();\n    if (text.length > 25 && text.length < 180 && !fuentesUsadas.includes(url)) {\n      if (!filterKeyword || (url + ' ' + text).toLowerCase().includes(filterKeyword)) {\n        results.push({ title: text, url });\n      }\n    }\n  }\n  const unique = [];\n  const seen = new Set();\n  for (const r of results) {\n    if (!seen.has(r.url)) {\n      seen.add(r.url);\n      unique.push(r);\n    }\n  }\n  return unique.slice(0, 6);\n}\n\nconst novMonday = extractLinks(htmlMonday, 'https://monday.com/blog/', 'monday');\nconst novEmpresa = extractLinks(htmlEmpresa, 'https://tu-sitio-empresa.com/', 'monday');\n\n// Decidir si este post lleva link o no (mayoría con link; sin link solo ~1 de cada 4)\nconst incluirLink = postsSinLinkRecientes === 0 ? (items.length % 4 !== 0) : true;\n\nlet itemOrigenId = '';\nlet boardOrigenId = '';\nlet temaManual = '';\ntry {\n  const ex = $('Extraer Columnas del Ítem').first().json;\n  if (ex && ex.estado === 'Generar borrador') {\n    itemOrigenId = ex.itemId;\n    boardOrigenId = ex.boardId;\n    const t = (ex.titulo || '').trim();\n    if (t && !['nuevo post', 'nuevo elemento', 'post'].includes(t.toLowerCase())) {\n      temaManual = t;\n    }\n  }\n} catch (e) {}\n\nreturn [{\n  json: {\n    titulosUsados: titulosUsados.slice(0, 12),\n    novedadesMonday: novMonday,\n    novedadesEmpresa: novEmpresa,\n    incluirLink,\n    secondaryUrl: cfg.SECONDARY_URL,\n    mondayUrl: cfg.MONDAY_URL,\n    itemOrigenId,\n    boardOrigenId,\n    temaManual\n  }\n}];\n"
+      },
+      "id": "e129ed25-0d48-41f7-8e53-15bf89d91167",
+      "name": "Preparar Contexto y Filtrar Repetidos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.monday.com/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "API-Version",
+              "value": "2024-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  const cfg = $('Configuración Central').first().json;\n  const colValues = {};\n  colValues[cfg.COL_TEXTO_POST] = { text: $json.texto_post || '' };\n  colValues[cfg.COL_LINK] = $json.link_sugerido || '';\n  colValues[cfg.COL_FUENTE_URL] = $json.fuente_url || '';\n  colValues[cfg.COL_ESTADO] = { label: 'Pendiente de aprobación' };\n  const query = `mutation ($boardId: ID!, $itemName: String!, $colVals: JSON!) { create_item(board_id: $boardId, item_name: $itemName, column_values: $colVals) { id } }`;\n  return JSON.stringify({ query, variables: { boardId: cfg.MONDAY_BOARD_ID, itemName: $json.titulo_interno || 'Nuevo Post LinkedIn', colVals: JSON.stringify(colValues) } });\n})() }}",
+        "options": {}
+      },
+      "id": "ab87d875-cd48-45db-ba64-0fb99fe96e83",
+      "name": "Crear Ítem en monday.com",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2944,
+        48
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WNrk4dmJYqZVA5rK",
+          "name": "monday.com API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "monday-linkedin-control",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "08666416-a0f9-4234-ac76-7d71b21ee95d",
+      "name": "Webhook monday.com (Instantáneo)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        -448
+      ],
+      "webhookId": "monday-linkedin-control"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "cond-challenge",
+              "leftValue": "={{ $json.body.challenge }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4bd12d63-2327-4a59-a695-e1d5fcaf3c86",
+      "name": "¿Es Challenge de monday?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ challenge: $json.body.challenge }) }}",
+        "options": {}
+      },
+      "id": "3f99eff8-ddc4-4e6b-b0f1-90baac1bc003",
+      "name": "Responder Challenge monday",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": true}",
+        "options": {}
+      },
+      "id": "dc21ade6-00ba-4244-aafb-394b34d1bd55",
+      "name": "Confirmar Recepción Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.monday.com/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "API-Version",
+              "value": "2024-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: `query { items(ids: [${$('Webhook monday.com (Instantáneo)').first().json.body.event.pulseId}]) { id name board { id } column_values { id text value } } }` }) }}",
+        "options": {}
+      },
+      "id": "c7512756-afc6-426f-a3e5-8d98f7cd23b2",
+      "name": "Leer Ítem de monday.com",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        -288
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WNrk4dmJYqZVA5rK",
+          "name": "monday.com API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json?.data?.items?.[0];\nif (!item) return [];\nconst cols = item.column_values || [];\nconst getVal = (id) => cols.find(c => c.id === id)?.text || '';\n\nreturn [{\n  json: {\n    itemId: item.id,\n    boardId: item.board?.id,\n    titulo: item.name,\n    textoPost: getVal('long_text_mm9newkf'),\n    link: getVal('text_mm9ngzv3'),\n    estado: getVal('status'),\n    feedback: getVal('long_text_mm9ns26p'),\n    fuenteUrl: getVal('text_mm9ngzk8'),\n  }\n}];"
+      },
+      "id": "1f46b8b2-7246-4d4d-a33a-34c47208ee36",
+      "name": "Extraer Columnas del Ítem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "Aprobado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f53a6f81-8be1-41da-bf5f-b729e44ef73b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Aprobado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "Regenerar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "da39e8a7-30e7-4915-875a-4e1b740fa2e5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Regenerar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c9996fda-4e2c-490f-b4d4-c96df65cab58",
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "Generar borrador",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Generar borrador"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9e98834c-45db-41fe-90bd-36dabe4ca3cf",
+                    "leftValue": "={{ $json.estado }}",
+                    "rightValue": "Generar contacto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "617920d2-22f5-4c05-9f0d-ee68c08d70ad",
+      "name": "Enrutar por Estado",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        928,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.monday.com/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "API-Version",
+              "value": "2024-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  const item = $('Extraer Columnas del Ítem').first().json;\n  const colVals = { status: { label: 'Publicado' } };\n  const query = `mutation ($boardId: ID!, $itemId: ID!, $colVals: JSON!) { change_multiple_column_values(board_id: $boardId, item_id: $itemId, column_values: $colVals) { id } }`;\n  return JSON.stringify({ query, variables: { boardId: item.boardId, itemId: item.itemId, colVals: JSON.stringify(colVals) } });\n})() }}",
+        "options": {}
+      },
+      "id": "c8189f4b-523c-4c65-8fbd-d78e1955a582",
+      "name": "Marcar Publicado en monday",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1376,
+        144
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WNrk4dmJYqZVA5rK",
+          "name": "monday.com API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.monday.com/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "API-Version",
+              "value": "2024-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  const item = $('Extraer Columnas del Ítem').first().json;\n  const rawText = $input.first().json?.choices?.[0]?.message?.content || '{}';\n  let parsed = {};\n  try { parsed = JSON.parse(rawText); } catch (e) { parsed = { texto_post: rawText, link_sugerido: item.link }; }\n  const colVals = {\n    long_text_mm9newkf: { text: parsed.texto_post || '' },\n    text_mm9ngzv3: parsed.link_sugerido !== undefined ? parsed.link_sugerido : item.link,\n    long_text_mm9ns26p: { text: '' },\n    status: { label: 'Pendiente de aprobación' }\n  };\n  const query = `mutation ($boardId: ID!, $itemId: ID!, $colVals: JSON!) { change_multiple_column_values(board_id: $boardId, item_id: $itemId, column_values: $colVals) { id } }`;\n  return JSON.stringify({ query, variables: { boardId: item.boardId, itemId: item.itemId, colVals: JSON.stringify(colVals) } });\n})() }}",
+        "options": {}
+      },
+      "id": "c59ea042-5cf9-457e-90d5-ac805782628c",
+      "name": "Actualizar Borrador en monday",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1376,
+        336
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WNrk4dmJYqZVA5rK",
+          "name": "monday.com API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.buffer.com",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ (() => {\n  const input = {\n    text: $json.textoPost,\n    channelId: \"TU_BUFFER_CHANNEL_ID\",\n    schedulingType: \"automatic\",\n    mode: \"shareNow\"\n  };\n  if ($json.link && $json.link.trim() !== \"\") {\n    input.metadata = {\n      linkedin: {\n        linkAttachment: {\n          url: $json.link.trim(),\n          title: $json.titulo || \"Novedades & Gestión | monday.com\"\n        }\n      }\n    };\n  }\n  return JSON.stringify({\n    query: \"mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id text } } ... on MutationError { message } } }\",\n    variables: { input }\n  });\n})() }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1152,
+        144
+      ],
+      "id": "5f7e3049-438b-41c1-8766-7c8518419d43",
+      "name": "Publicar en LinkedIn con Buffer",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "ApaL15yRiuLN8NcG",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"openai/gpt-oss-120b\",\n  temperature: 0.7,\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"Sos un Especialista B2B en gestión de proyectos y automatización. Redactás en español con VOSEO ARGENTINO FORMAL (tenés, podés, implementás), nunca uses 'tú' ni 'tienes', y sin lunfardos. Respondé siempre con JSON válido.\"\n    },\n    {\n      role: \"user\",\n      content: `Redactá UN posteo para LinkedIn sobre monday.com.\\n\\nEstructura:\\n1. Gancho inicial directo (1-2 líneas).\\n2. Breve bajada conectando la novedad con un problema real de negocio.\\n3. Tres puntos concretos usando flechas (→).\\n4. Cierre reflexivo + una pregunta abierta.\\n5. Exactamente 3 hashtags relevantes.\\n\\nNovedades reales:\\n- monday.com blog: ${JSON.stringify($json.novedadesMonday)}\\n- Novedades Empresa: ${JSON.stringify($json.novedadesEmpresa)}\\n${$json.temaManual ? '- TEMA PRIORITARIO: ' + $json.temaManual : ''}\\n\\nTemas ya publicados (NO repetir): ${JSON.stringify($json.titulosUsados)}\\n\\nRegla de link:\\n- incluirLink = ${$json.incluirLink}\\n- Si es true, elegí entre ${$json.secondaryUrl}, ${$json.mondayUrl}, o la URL de la novedad elegida.\\n- Si es false, devolvé link_sugerido vacío \"\".\\n\\nDevolvé JSON exacto: {\"titulo_interno\": \"...\", \"texto_post\": \"...\", \"link_sugerido\": \"...\", \"fuente_url\": \"...\"}`\n    }\n  ]\n}) }}\n",
+        "options": {}
+      },
+      "id": "51be653b-0005-48cf-871f-2980fc12cd5e",
+      "name": "Generar Borrador con Groq",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2272,
+        -48
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "aeivbCwd81BFx47V",
+          "name": "Groq API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.first().json?.choices?.[0]?.message?.content || '{}';\nlet parsed;\ntry {\n  parsed = JSON.parse(rawText);\n} catch (e) {\n  const match = rawText.match(/\\{[\\s\\S]*\\}/);\n  parsed = match ? JSON.parse(match[0]) : { titulo_interno: 'Borrador monday.com', texto_post: rawText, link_sugerido: '', fuente_url: '' };\n}\nreturn [{ json: parsed }];"
+      },
+      "id": "2fa47d39-ec5d-44fe-bf35-c3e7179d0081",
+      "name": "Parsear JSON Groq",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"openai/gpt-oss-120b\",\n  temperature: 0.7,\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"Sos un Especialista B2B en gestión de proyectos y automatización. Redactás en voseo argentino formal, sin lunfardos. Respondé solo con JSON válido.\"\n    },\n    {\n      role: \"user\",\n      content: `Reescribí este borrador de LinkedIn aplicando el feedback. Mantené 3 puntos (→), pregunta final y 3 hashtags.\\n\\nBorrador:\\n${$json.textoPost}\\n\\nLink actual: ${$json.link}\\n\\nFeedback:\\n${$json.feedback || 'Generá un enfoque distinto, más directo y orientado a resultados.'}\\n\\nDevolvé JSON: {\"texto_post\": \"...\", \"link_sugerido\": \"...\"}`\n    }\n  ]\n}) }}\n",
+        "options": {}
+      },
+      "id": "50d86cd7-8ab1-477f-a72f-bcf94c9a573c",
+      "name": "Regenerar con Groq",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1152,
+        336
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "aeivbCwd81BFx47V",
+          "name": "Groq API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f055e3c5-4124-4a87-b2b3-c20d35f93ea1",
+              "leftValue": "={{ $('Preparar Contexto y Filtrar Repetidos').item.json.titulosUsados[0] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2720,
+        -48
+      ],
+      "id": "97fed993-3a54-442d-bfa2-6d0fcea8ad1a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.monday.com/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "API-Version",
+              "value": "2024-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ (() => {\n  const ctx = $('Preparar Contexto y Filtrar Repetidos').first().json;\n  const colVals = {\n    long_text_mm9newkf: { text: $json.texto_post || '' },\n    text_mm9ngzv3: $json.link_sugerido || '',\n    text_mm9ngzk8: $json.fuente_url || '',\n    status: { label: 'Pendiente de aprobación' }\n  };\n  const query = `mutation ($boardId: ID!, $itemId: ID!, $colVals: JSON!) { change_multiple_column_values(board_id: $boardId, item_id: $itemId, column_values: $colVals) { id } }`;\n  return JSON.stringify({ query, variables: { boardId: ctx.boardOrigenId, itemId: ctx.itemOrigenId, colVals: JSON.stringify(colVals) } });\n})() }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2944,
+        -144
+      ],
+      "id": "5eb51b36-7fa7-4cc1-b3a4-f3f70309e1c1",
+      "name": "Actualizar Ítem Generado en monday",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WNrk4dmJYqZVA5rK",
+          "name": "monday.com API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "=0 16 1,15 * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        928,
+        144
+      ],
+      "id": "47d4c7cc-6a81-4b40-9368-9af491634d72",
+      "name": "1 y 15 del mes (Contacto Directo)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"openai/gpt-oss-120b\",\n  temperature: 0.8,\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"Sos un Especialista B2B en gestión de proyectos y automatización. Redactás SIEMPRE usando el pronombre 'vos' (ej: 'centralizá', 'ordená', 'agendá', 'tenés', 'podés', 'querés'). NUNCA uses 'usted' ('centralice', 'agende') ni 'tú' ('tienes', 'agenda'). Tono profesional y directo, sin lunfardos y sin emojis.\"\n    },\n    {\n      role: \"user\",\n      content: \"Redactá UN posteo muy breve para LinkedIn orientado a generar entrevistas comerciales sobre monday.com.\\n\\nReglas estrictas:\\n- Debe tener UN SOLO PÁRRAFO (máximo 3 a 4 líneas), directo y profesional.\\n- Sin listas, sin flechas, sin emojis, sin hashtags y SIN incluir ninguna URL o link dentro del texto (el link de agenda se agrega automáticamente debajo).\\n- Cerrá el párrafo invitando a agendar una breve reunión de diagnóstico en el enlace de abajo (ej. 'Agendá una reunión breve en el enlace de abajo.').\\n- Variá el ángulo cada vez (ordenar proyectos, centralizar el pipeline comercial, automatizar aprobaciones, visibilidad para gerencia).\\n\\nDevolvé JSON exacto: {\\\"titulo_interno\\\": \\\"Contacto directo - Agendar reunión\\\", \\\"texto_post\\\": \\\"El párrafo único listo para publicar\\\"}\"\n    }\n  ]\n}) }}\n",
+        "options": {}
+      },
+      "id": "d7cbb728-3ed5-4bec-abac-2a75987d470b",
+      "name": "Generar Borrador con Groq1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1152,
+        -384
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "aeivbCwd81BFx47V",
+          "name": "Groq API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.monday.com/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "API-Version",
+              "value": "2024-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  const raw = $json?.choices?.[0]?.message?.content || '{}';\n  let parsed = {};\n  try { parsed = JSON.parse(raw); } catch (e) { parsed = { titulo_interno: 'Contacto directo - Agendar reunión', texto_post: raw }; }\n  const colVals = {\n    long_text_mm9newkf: { text: parsed.texto_post || '' },\n    text_mm9ngzv3: 'https://tu-enlace-de-agenda.com',\n    text_mm9ngzk8: 'Contacto directo',\n    status: { label: 'Pendiente de aprobación' }\n  };\n  let itemId = '';\n  let boardId = 'TU_MONDAY_BOARD_ID';\n  try {\n    const ex = $('Extraer Columnas del Ítem').first().json;\n    if (ex && ex.estado === 'Generar contacto') {\n      itemId = ex.itemId;\n      boardId = ex.boardId;\n    }\n  } catch (e) {}\n  if (itemId) {\n    const query = `mutation ($boardId: ID!, $itemId: ID!, $colVals: JSON!) { change_multiple_column_values(board_id: $boardId, item_id: $itemId, column_values: $colVals) { id } }`;\n    return JSON.stringify({ query, variables: { boardId, itemId, colVals: JSON.stringify(colVals) } });\n  }\n  const query = `mutation ($boardId: ID!, $itemName: String!, $colVals: JSON!) { create_item(board_id: $boardId, item_name: $itemName, column_values: $colVals) { id } }`;\n  return JSON.stringify({ query, variables: { boardId, itemName: parsed.titulo_interno || 'Contacto directo - Agendar reunión', colVals: JSON.stringify(colVals) } });\n})() }}\n",
+        "options": {}
+      },
+      "id": "95b1f2ca-43d3-4619-bbaa-f06bc05ec498",
+      "name": "Crear Ítem Contacto en monday",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1376,
+        -384
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WNrk4dmJYqZVA5rK",
+          "name": "monday.com API Token"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lunes y Jueves 16h (Borradores)": {
+      "main": [
+        [
+          {
+            "node": "Configuración Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prueba Manual / A Pedido": {
+      "main": [
+        [
+          {
+            "node": "Configuración Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración Central": {
+      "main": [
+        [
+          {
+            "node": "Leer Historial monday.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Historial monday.com": {
+      "main": [
+        [
+          {
+            "node": "Fetch Blog monday.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Novedades Empresa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Blog monday.com": {
+      "main": [
+        [
+          {
+            "node": "Unir Fuentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Novedades Empresa": {
+      "main": [
+        [
+          {
+            "node": "Unir Fuentes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir Fuentes": {
+      "main": [
+        [
+          {
+            "node": "Preparar Contexto y Filtrar Repetidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Contexto y Filtrar Repetidos": {
+      "main": [
+        [
+          {
+            "node": "Generar Borrador con Groq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook monday.com (Instantáneo)": {
+      "main": [
+        [
+          {
+            "node": "¿Es Challenge de monday?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es Challenge de monday?": {
+      "main": [
+        [
+          {
+            "node": "Responder Challenge monday",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirmar Recepción Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar Recepción Webhook": {
+      "main": [
+        [
+          {
+            "node": "Leer Ítem de monday.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Ítem de monday.com": {
+      "main": [
+        [
+          {
+            "node": "Extraer Columnas del Ítem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer Columnas del Ítem": {
+      "main": [
+        [
+          {
+            "node": "Enrutar por Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrutar por Estado": {
+      "main": [
+        [
+          {
+            "node": "Publicar en LinkedIn con Buffer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Regenerar con Groq",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Configuración Central",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generar Borrador con Groq1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar en LinkedIn con Buffer": {
+      "main": [
+        [
+          {
+            "node": "Marcar Publicado en monday",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar Borrador con Groq": {
+      "main": [
+        [
+          {
+            "node": "Parsear JSON Groq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear JSON Groq": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerar con Groq": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Borrador en monday",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Ítem Generado en monday",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear Ítem en monday.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 y 15 del mes (Contacto Directo)": {
+      "main": [
+        [
+          {
+            "node": "Generar Borrador con Groq1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar Borrador con Groq1": {
+      "main": [
+        [
+          {
+            "node": "Crear Ítem Contacto en monday",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "75bf6acb-0ad0-4741-adce-f8eb41c04214",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b58bc4744d0df6eb17ea8842acc2f2c22c8ab89974a91757a70bfa06bce188ec"
+  },
+  "nodeGroups": [],
+  "id": "bSuKFpLQtTUNBGN8",
+  "tags": []
+}

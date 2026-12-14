@@ -84,6 +84,7 @@
 
   <!-- Bilingual Dictionary -->
   <script src="./translations.js"></script>
+  <script src="./systemsData.js"></script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -616,6 +617,7 @@
       <div class="hidden lg:flex items-center gap-6 font-mono text-xs text-ink-secondary">
         <a href="#perfil" data-nav-link="perfil" data-i18n="header.navProfile" class="nav-link hover:text-ink transition-colors duration-300 py-1 focus:outline-none focus-visible:text-terra">perfil</a>
         <a href="#proyectos" data-nav-link="proyectos" data-i18n="header.navProjects" class="nav-link hover:text-ink transition-colors duration-300 py-1 focus:outline-none focus-visible:text-terra">proyectos</a>
+        <a href="#sistemas" data-nav-link="sistemas" data-i18n="header.navSystems" class="nav-link hover:text-ink transition-colors duration-300 py-1 focus:outline-none focus-visible:text-terra">sistemas</a>
         <a href="#metodologia" data-nav-link="metodologia" data-i18n="header.navProcess" class="nav-link hover:text-ink transition-colors duration-300 py-1 focus:outline-none focus-visible:text-terra">metodología</a>
         <a href="#behance" data-nav-link="behance" data-i18n="header.navBehance" class="nav-link hover:text-ink transition-colors duration-300 py-1 focus:outline-none focus-visible:text-terra">behance</a>
         <a href="#contacto" data-nav-link="contacto" data-i18n="header.navContact" class="nav-link hover:text-ink transition-colors duration-300 py-1 focus:outline-none focus-visible:text-terra">contacto</a>
@@ -667,16 +669,20 @@
         <span class="font-mono text-xs text-terra">02</span>
         <span data-i18n="header.navProjects">proyectos</span>
       </a>
-      <a href="#metodologia" class="mobile-link heading-2 text-ink hover:text-terra flex items-baseline gap-4 py-1" style="transition-delay: 160ms;">
+      <a href="#sistemas" class="mobile-link heading-2 text-ink hover:text-terra flex items-baseline gap-4 py-1" style="transition-delay: 160ms;">
         <span class="font-mono text-xs text-terra">03</span>
+        <span data-i18n="header.navSystems">sistemas</span>
+      </a>
+      <a href="#metodologia" class="mobile-link heading-2 text-ink hover:text-terra flex items-baseline gap-4 py-1" style="transition-delay: 220ms;">
+        <span class="font-mono text-xs text-terra">04</span>
         <span data-i18n="header.navProcess">metodología</span>
       </a>
-      <a href="#behance" class="mobile-link heading-2 text-ink hover:text-terra flex items-baseline gap-4 py-1" style="transition-delay: 220ms;">
-        <span class="font-mono text-xs text-terra">04</span>
+      <a href="#behance" class="mobile-link heading-2 text-ink hover:text-terra flex items-baseline gap-4 py-1" style="transition-delay: 280ms;">
+        <span class="font-mono text-xs text-terra">05</span>
         <span data-i18n="header.navBehance">behance</span>
       </a>
-      <a href="#contacto" class="mobile-link heading-2 text-ink hover:text-terra flex items-baseline gap-4 py-1" style="transition-delay: 280ms;">
-        <span class="font-mono text-xs text-terra">05</span>
+      <a href="#contacto" class="mobile-link heading-2 text-ink hover:text-terra flex items-baseline gap-4 py-1" style="transition-delay: 340ms;">
+        <span class="font-mono text-xs text-terra">06</span>
         <span data-i18n="header.navContact">contacto</span>
       </a>
     </nav>
@@ -835,7 +841,40 @@
     </section>
 
     <!-- =========================================================================
-         SECCIÓN 04: METODOLOGÍA (ESTRUCTURA EXACTA BAGLIETTO "/ SERVICIOS")
+         SECCIÓN 04: SISTEMAS & AUTOMATIZACIÓN (ARQUITECTURA DE PROCESOS & IA)
+         ========================================================================= -->
+    <section id="sistemas" class="bg-surface border-t border-line py-24 md:py-32 px-6 sm:px-12 lg:px-20 reveal-item">
+      <div class="w-full max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <div class="mb-12">
+          <span data-i18n="systems.tag" class="font-mono text-xs text-ink-muted block mb-3">
+            / sistemas
+          </span>
+          <h2 data-i18n="systems.headline" class="heading-2 text-ink mb-4">
+            arquitectura de automatización &amp; ia
+          </h2>
+          <p data-i18n="systems.subtitle" class="font-mono body-6 text-ink-secondary max-w-2xl">
+            Flujos autónomos, agentes LLM e integraciones diseñadas para eliminar cuellos de botella operativos.
+          </p>
+        </div>
+
+        <!-- Scannable Directory Table (Scalable via systemsData.js) -->
+        <div class="border border-line rounded-2xl bg-canvas overflow-hidden divide-y divide-line">
+          <div class="px-6 py-4 bg-elevated font-mono text-xs text-ink-muted grid grid-cols-12 gap-4">
+            <div data-i18n="systems.thSystem" class="col-span-7 sm:col-span-5">Sistema / Automatización</div>
+            <div data-i18n="systems.thStack" class="col-span-3 hidden md:block">Stack Principal</div>
+            <div data-i18n="systems.thImpact" class="col-span-3 hidden sm:block">Impacto / Costo</div>
+            <div data-i18n="systems.thYear" class="col-span-5 sm:col-span-4 md:col-span-1 text-right">Año ↗</div>
+          </div>
+          <div id="systems-directory-rows" class="divide-y divide-line"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECCIÓN 05: METODOLOGÍA (ESTRUCTURA EXACTA BAGLIETTO "/ SERVICIOS")
          ========================================================================= -->
     <section id="metodologia" class="bg-surface border-t border-line py-24 md:py-32 px-6 sm:px-12 lg:px-20 reveal-item">
       <div class="w-full max-w-6xl mx-auto">
@@ -1144,6 +1183,7 @@
       <div class="flex flex-wrap items-center gap-6">
         <a href="#perfil" data-i18n="header.navProfile" class="hover:text-ink transition-colors duration-300">perfil</a>
         <a href="#proyectos" data-i18n="header.navProjects" class="hover:text-ink transition-colors duration-300">proyectos</a>
+        <a href="#sistemas" data-i18n="header.navSystems" class="hover:text-ink transition-colors duration-300">sistemas</a>
         <a href="#metodologia" data-i18n="header.navProcess" class="hover:text-ink transition-colors duration-300">metodología</a>
         <a href="#behance" data-i18n="header.navBehance" class="hover:text-ink transition-colors duration-300">behance</a>
         <a href="#contacto" data-i18n="header.navContact" class="hover:text-ink transition-colors duration-300">contacto</a>
@@ -1214,6 +1254,73 @@
       <span data-i18n="drawer.footerNote" class="text-ink-muted">Archivo Directivo 2026</span>
       <a id="drawer-cta-mail" data-i18n="drawer.cta" href="mailto:sabermudez@gmail.com" class="btn-pill-solid w-full sm:w-auto">
         conversar sobre este desafío ↗
+      </a>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       SYSTEM ARCHITECTURE DRAWER (SLIDE-OVER PANEL FOR / SISTEMAS)
+       ========================================================================= -->
+  <aside id="system-drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-[38rem] xl:w-[46rem] bg-surface border-l border-line z-[60] transform translate-x-full transition-transform duration-500 ease-base flex flex-col" aria-hidden="true" role="dialog" aria-labelledby="system-drawer-title">
+    <div class="px-6 sm:px-8 py-4 border-b border-line flex items-center justify-between bg-elevated">
+      <div class="flex items-center gap-2 font-mono text-xs text-mint font-semibold">
+        <span class="w-1.5 h-1.5 rounded-full bg-mint"></span>
+        <span data-i18n="systems.drawerMeta">ARQUITECTURA DE SISTEMAS</span>
+      </div>
+      <button id="system-drawer-close-btn" type="button" class="btn-pill py-1.5 px-3" aria-label="Cerrar ficha técnica">
+        <span data-i18n="systems.drawerClose">cerrar</span>
+        <span>✕</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-6 sm:px-10 py-8 space-y-8 bg-surface">
+      <!-- Title & Category -->
+      <div>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs mb-3">
+          <span id="system-drawer-year" class="px-3 py-1 rounded-full bg-elevated border border-line text-ink"></span>
+          <span id="system-drawer-category" class="px-3 py-1 rounded-full border border-terra text-terra font-semibold"></span>
+        </div>
+        <h2 id="system-drawer-title" class="heading-4 text-ink"></h2>
+      </div>
+
+      <!-- Top Technical Spec Grid (4 Metrics) -->
+      <div id="system-drawer-metrics" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- 4 Numbered Engineering Blocks -->
+      <div class="space-y-8 pt-6 border-t border-line">
+        <!-- 01. Bottleneck -->
+        <div>
+          <span data-i18n="systems.block1Label" class="font-mono text-xs text-ink-muted block mb-2 font-semibold">01. Cuello de Botella (El Problema)</span>
+          <p id="system-drawer-bottleneck" class="body-5 text-ink"></p>
+        </div>
+
+        <!-- 02. Architecture & 3-Branch Logic -->
+        <div>
+          <span data-i18n="systems.block2Label" class="font-mono text-xs text-terra block mb-2 font-semibold">02. Arquitectura &amp; Lógica en 3 Ramas</span>
+          <p id="system-drawer-arch-intro" class="body-5 text-ink mb-4"></p>
+          <div id="system-drawer-diagram" class="rounded-2xl border border-line bg-canvas p-4 sm:p-5 mb-4 overflow-x-auto"></div>
+          <ul id="system-drawer-branches" class="grid grid-cols-1 gap-2 font-mono text-xs text-ink-secondary"></ul>
+        </div>
+
+        <!-- 03. Engineering Decisions -->
+        <div>
+          <span data-i18n="systems.block3Label" class="font-mono text-xs text-ink-muted block mb-3 font-semibold">03. Decisiones de Ingeniería</span>
+          <ul id="system-drawer-decisions" class="space-y-3"></ul>
+        </div>
+
+        <!-- 04. Stack & Source Code -->
+        <div class="pt-6 border-t border-line">
+          <span data-i18n="systems.block4Label" class="font-mono text-xs text-ink-muted block mb-3 font-semibold">04. Stack &amp; Código Fuente</span>
+          <div id="system-drawer-stack" class="flex flex-wrap gap-2 mb-5"></div>
+          <a id="system-drawer-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-pill"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 border-t border-line bg-elevated flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
+      <span data-i18n="systems.footerNote" class="text-ink-muted">Ingeniería de Procesos 2026</span>
+      <a id="system-drawer-cta-mail" data-i18n="systems.ctaMail" href="mailto:sabermudez@gmail.com" class="btn-pill-solid w-full sm:w-auto">
+        consultar sobre esta arquitectura ↗
       </a>
     </div>
   </aside>
@@ -1420,7 +1527,7 @@
         revealItems.forEach((el) => revealObs.observe(el));
 
         const navLinks = document.querySelectorAll('.nav-link');
-        const sectionIds = ['perfil', 'proyectos', 'metodologia', 'behance', 'contacto'];
+        const sectionIds = ['perfil', 'proyectos', 'sistemas', 'metodologia', 'behance', 'contacto'];
         const sectionObs = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -1815,7 +1922,176 @@
       }
 
       if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', closeDrawer);
-      if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+      if (drawerBackdrop) {
+        drawerBackdrop.addEventListener('click', () => {
+          closeDrawer();
+          closeSystemDrawer();
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 7B. Systems Architecture Directory & Drawer (/ sistemas)
+      // -----------------------------------------------------------------------
+      const systemsDirectoryRows = document.getElementById('systems-directory-rows');
+      const systemDrawer = document.getElementById('system-drawer');
+      const systemDrawerCloseBtn = document.getElementById('system-drawer-close-btn');
+      let openSystemId = null;
+
+      function renderSystemFlowSvg(d) {
+        return `
+          <svg viewBox="0 0 680 330" class="w-full h-auto min-w-[520px] font-mono" role="img" aria-label="Diagrama de flujo de arquitectura en 3 ramas">
+            <defs>
+              <marker id="sys-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" class="text-ink-muted" />
+              </marker>
+            </defs>
+
+            <!-- Row 1: Two Cron Sources -->
+            <rect x="20" y="14" width="290" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="1.2" class="text-line" />
+            <text x="165" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-ink">${d.cronA}</text>
+            <text x="165" y="50" text-anchor="middle" font-size="10" fill="currentColor" class="text-ink-muted">${d.cronA2}</text>
+
+            <rect x="370" y="14" width="290" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="1.2" class="text-line" />
+            <text x="515" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-ink">${d.cronB}</text>
+            <text x="515" y="50" text-anchor="middle" font-size="10" fill="currentColor" class="text-ink-muted">${d.cronB2}</text>
+
+            <!-- Arrows to Groq LLM -->
+            <path d="M 165 60 L 165 78 L 310 78 L 310 92" fill="none" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" marker-end="url(#sys-arrow)" />
+            <path d="M 515 60 L 515 78 L 370 78 L 370 92" fill="none" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" marker-end="url(#sys-arrow)" />
+
+            <!-- Row 2: Groq LLM -->
+            <rect x="215" y="94" width="250" height="44" rx="10" fill="none" stroke="currentColor" stroke-width="1.4" class="text-terra" />
+            <text x="340" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-ink">${d.llm}</text>
+            <text x="340" y="129" text-anchor="middle" font-size="10" fill="currentColor" class="text-ink-muted">${d.llm2}</text>
+
+            <!-- Arrow to monday.com -->
+            <line x1="340" y1="138" x2="340" y2="162" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" marker-end="url(#sys-arrow)" />
+
+            <!-- Row 3: monday.com Control Center -->
+            <rect x="190" y="164" width="300" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="1.4" class="text-mint" />
+            <text x="340" y="184" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-ink">${d.board}</text>
+            <text x="340" y="200" text-anchor="middle" font-size="10" fill="currentColor" class="text-ink-muted">${d.board2}</text>
+
+            <!-- Webhook Split -->
+            <line x1="340" y1="210" x2="340" y2="234" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" />
+            <text x="340" y="246" text-anchor="middle" font-size="9.5" fill="currentColor" class="text-terra">${d.webhook}</text>
+            <path d="M 115 268 L 115 256 L 565 256 L 565 268" fill="none" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" />
+            <line x1="340" y1="256" x2="340" y2="268" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" marker-end="url(#sys-arrow)" />
+            <line x1="115" y1="256" x2="115" y2="268" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" marker-end="url(#sys-arrow)" />
+            <line x1="565" y1="256" x2="565" y2="268" stroke="currentColor" stroke-width="1.2" class="text-ink-muted" marker-end="url(#sys-arrow)" />
+
+            <!-- Row 4: 3 Output Branches -->
+            <rect x="15" y="270" width="200" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="1.2" class="text-line" />
+            <text x="115" y="290" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-mint">${d.out1Title}</text>
+            <text x="115" y="306" text-anchor="middle" font-size="9.5" fill="currentColor" class="text-ink-secondary">${d.out1Sub}</text>
+
+            <rect x="240" y="270" width="200" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="1.2" class="text-line" />
+            <text x="340" y="290" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-terra">${d.out2Title}</text>
+            <text x="340" y="306" text-anchor="middle" font-size="9.5" fill="currentColor" class="text-ink-secondary">${d.out2Sub}</text>
+
+            <rect x="465" y="270" width="200" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="1.2" class="text-line" />
+            <text x="565" y="290" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-ink">${d.out3Title}</text>
+            <text x="565" y="306" text-anchor="middle" font-size="9.5" fill="currentColor" class="text-ink-secondary">${d.out3Sub}</text>
+          </svg>
+        `;
+      }
+
+      function renderSystemsDOM() {
+        if (!systemsDirectoryRows || !window.portfolioSystems) return;
+        systemsDirectoryRows.innerHTML = '';
+
+        window.portfolioSystems.forEach((sys) => {
+          const data = sys[currentLang] || sys.es;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left px-6 py-5 hover:bg-elevated transition-colors duration-300 grid grid-cols-12 gap-4 items-center group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terra';
+          row.innerHTML = `
+            <div class="col-span-7 sm:col-span-5 title-3 text-ink group-hover:text-terra transition-colors">${data.name}</div>
+            <div class="col-span-3 hidden md:block font-mono text-xs text-ink-secondary">${sys.stackSummary}</div>
+            <div class="col-span-3 hidden sm:block font-mono text-xs text-ink-muted">${data.impact}</div>
+            <div class="col-span-5 sm:col-span-4 md:col-span-1 text-right font-mono text-xs text-terra font-semibold">${sys.year} ↗</div>
+          `;
+          row.addEventListener('click', () => openSystemDrawer(sys.id));
+          systemsDirectoryRows.appendChild(row);
+        });
+      }
+
+      function openSystemDrawer(systemId) {
+        if (!window.portfolioSystems || !systemDrawer) return;
+        const sys = window.portfolioSystems.find((item) => item.id === systemId);
+        if (!sys) return;
+        openSystemId = systemId;
+
+        const data = sys[currentLang] || sys.es;
+        document.getElementById('system-drawer-year').textContent = sys.year;
+        document.getElementById('system-drawer-category').textContent = data.category;
+        document.getElementById('system-drawer-title').textContent = data.name;
+
+        const metricsEl = document.getElementById('system-drawer-metrics');
+        metricsEl.innerHTML = data.metrics.map((m) => `
+          <div class="p-4 rounded-xl border border-line bg-elevated/60">
+            <span class="font-mono text-[11px] text-ink-muted uppercase tracking-wider block mb-1">${m.label}</span>
+            <span class="font-mono text-xs text-ink font-semibold leading-relaxed block">${m.value}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('system-drawer-bottleneck').textContent = data.bottleneck;
+        document.getElementById('system-drawer-arch-intro').textContent = data.architectureIntro;
+        document.getElementById('system-drawer-diagram').innerHTML = renderSystemFlowSvg(data.diagram);
+
+        const branchesEl = document.getElementById('system-drawer-branches');
+        branchesEl.innerHTML = data.branches.map((b) => `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-lg bg-elevated/40 border border-line/60">
+            <span class="text-terra mt-0.5">→</span>
+            <span>${b}</span>
+          </li>
+        `).join('');
+
+        const decisionsEl = document.getElementById('system-drawer-decisions');
+        decisionsEl.innerHTML = data.decisions.map((dec) => `
+          <li class="p-4 rounded-xl border border-line bg-canvas/60">
+            <span class="font-mono text-xs text-terra font-semibold block mb-1">· ${dec.title}</span>
+            <p class="font-mono text-xs text-ink-secondary leading-relaxed">${dec.desc}</p>
+          </li>
+        `).join('');
+
+        const stackEl = document.getElementById('system-drawer-stack');
+        stackEl.innerHTML = sys.stackBadges.map((tech) => `
+          <span class="px-3 py-1 rounded-full bg-elevated border border-line font-mono text-xs text-ink">${tech}</span>
+        `).join('');
+
+        const ghLink = document.getElementById('system-drawer-github-link');
+        ghLink.href = sys.githubUrl;
+        ghLink.textContent = data.ctaLabel;
+
+        const mailBtn = document.getElementById('system-drawer-cta-mail');
+        if (mailBtn) {
+          mailBtn.href = `mailto:sabermudez@gmail.com?subject=${encodeURIComponent(`Consulta sobre arquitectura: ${data.name}`)}`;
+        }
+
+        systemDrawer.classList.remove('translate-x-full');
+        systemDrawer.setAttribute('aria-hidden', 'false');
+        const scrollArea = systemDrawer.querySelector('.overflow-y-auto');
+        if (scrollArea) scrollArea.scrollTop = 0;
+
+        drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+        drawerBackdrop.classList.add('opacity-100', 'pointer-events-auto');
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function closeSystemDrawer() {
+        if (!systemDrawer) return;
+        openSystemId = null;
+        systemDrawer.classList.add('translate-x-full');
+        systemDrawer.setAttribute('aria-hidden', 'true');
+        if (drawer && drawer.classList.contains('translate-x-full')) {
+          drawerBackdrop.classList.remove('opacity-100', 'pointer-events-auto');
+          drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+          document.body.classList.remove('overflow-hidden');
+        }
+      }
+
+      if (systemDrawerCloseBtn) systemDrawerCloseBtn.addEventListener('click', closeSystemDrawer);
 
       function openLightbox(index) {
         if (!currentCaseImages.length) return;
@@ -1883,6 +2159,8 @@
             closeLightbox();
           } else if (!drawer.classList.contains('translate-x-full')) {
             closeDrawer();
+          } else if (systemDrawer && !systemDrawer.classList.contains('translate-x-full')) {
+            closeSystemDrawer();
           } else if (!legalModal.classList.contains('pointer-events-none')) {
             closeLegalModal();
           } else if (isMenuOpen) {
@@ -2053,9 +2331,11 @@
 
         // Rebuild Carousel & Directory in Selected Language
         renderCarouselDOM();
+        renderSystemsDOM();
 
         // Refresh open drawer if open
         if (openCaseId) openDrawer(openCaseId);
+        if (openSystemId) openSystemDrawer(openSystemId);
 
         // Update ES / EN Toggle Styling
         const btnEs = document.getElementById('lang-btn-es');

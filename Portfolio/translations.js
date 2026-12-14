@@ -11,6 +11,7 @@ const translations = {
     header: {
       navProfile: "perfil",
       navProjects: "proyectos",
+      navSystems: "sistemas",
       navProcess: "metodología",
       navBehance: "behance",
       navContact: "contacto",
@@ -165,6 +166,23 @@ const translations = {
         }
       }
     },
+    systems: {
+      tag: "/ sistemas",
+      headline: "arquitectura de automatización & ia",
+      subtitle: "Flujos autónomos, agentes LLM e integraciones diseñadas para eliminar cuellos de botella operativos.",
+      thSystem: "Sistema / Automatización",
+      thStack: "Stack Principal",
+      thImpact: "Impacto / Costo",
+      thYear: "Año ↗",
+      drawerMeta: "ARQUITECTURA DE SISTEMAS",
+      drawerClose: "cerrar",
+      block1Label: "01. Cuello de Botella (El Problema)",
+      block2Label: "02. Arquitectura & Lógica en 3 Ramas",
+      block3Label: "03. Decisiones de Ingeniería",
+      block4Label: "04. Stack & Código Fuente",
+      footerNote: "Ingeniería de Procesos 2026",
+      ctaMail: "consultar sobre esta arquitectura ↗"
+    },
     process: {
       tag: "/ metodología",
       headline: "3 etapas desde el diagnóstico hasta la realidad",
@@ -239,6 +257,7 @@ const translations = {
     header: {
       navProfile: "profile",
       navProjects: "projects",
+      navSystems: "systems",
       navProcess: "methodology",
       navBehance: "behance",
       navContact: "contact",
@@ -392,6 +411,23 @@ const translations = {
           ]
         }
       }
+    },
+    systems: {
+      tag: "/ systems",
+      headline: "automation & ai architecture",
+      subtitle: "Autonomous workflows, LLM agents, and integrations engineered to eliminate operational bottlenecks.",
+      thSystem: "System / Automation",
+      thStack: "Core Stack",
+      thImpact: "Impact / Cost",
+      thYear: "Year ↗",
+      drawerMeta: "SYSTEMS ARCHITECTURE",
+      drawerClose: "close",
+      block1Label: "01. Bottleneck (The Problem)",
+      block2Label: "02. Architecture & 3-Branch Logic",
+      block3Label: "03. Engineering Decisions",
+      block4Label: "04. Stack & Source Code",
+      footerNote: "Process Engineering 2026",
+      ctaMail: "inquire about this architecture ↗"
     },
     process: {
       tag: "/ methodology",
