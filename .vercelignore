@@ -12,10 +12,8 @@ node_modules/
 Corregir/
 Portfolio/Corregir/
 
-# Large media files
-*.mp4
-!Portfolio/videos/
-!Portfolio/videos/*.mp4
+# Large media files (allow Portfolio/videos/*.mp4)
+Portfolio/Proyectos/**/*.mp4
 *.mov
 Portfolio/Proyectos/Koleston Mes de la Mujer/*.mp4
 

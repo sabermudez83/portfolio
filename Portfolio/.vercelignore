@@ -11,10 +11,8 @@
 node_modules/
 Corregir/
 
-# Large media files
-*.mp4
-!videos/
-!videos/*.mp4
+# Large media files (allow videos/*.mp4)
+Proyectos/**/*.mp4
 *.mov
 Proyectos/Koleston Mes de la Mujer/*.mp4
 
