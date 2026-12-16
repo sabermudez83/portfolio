@@ -36,6 +36,8 @@
  * @property {string} stackSummary
  * @property {string[]} stackBadges
  * @property {string} githubUrl
+ * @property {string} [videoUrl]
+ * @property {{ es: string, en: string }} [videoCaption]
  * @property {SystemLocaleContent} es
  * @property {SystemLocaleContent} en
  */
@@ -56,6 +58,11 @@ const systemsData = [
       'Buffer API'
     ],
     githubUrl: 'https://github.com/sabermudez83/portfolio/tree/main/workflows/linkedin-editorial-autopilot',
+    videoUrl: '/videos/linkedin-autopilot-demo.mp4',
+    videoCaption: {
+      es: 'Ejecución real (30s): Cambio de estado a "Aprobado" en monday.com → disparo de webhook en n8n → actualización automática a "Publicado" y posteo en vivo en LinkedIn.',
+      en: 'Live execution (30s): Status changed to "Approved" in monday.com → n8n webhook trigger → automatic status update to "Published" and live post on LinkedIn.'
+    },
     es: {
       name: 'Autopilot Editorial B2B para LinkedIn',
       category: 'Ingeniería de Procesos & IA',

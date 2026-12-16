@@ -1302,15 +1302,24 @@
           <ul id="system-drawer-branches" class="grid grid-cols-1 gap-2 font-mono text-xs text-ink-secondary"></ul>
         </div>
 
-        <!-- 03. Engineering Decisions -->
+        <!-- 03. Live Demo (Optional per system via videoUrl) -->
+        <div id="system-drawer-demo-container" class="hidden">
+          <span data-i18n="systems.block3DemoLabel" class="font-mono text-xs text-mint block mb-3 font-semibold">03. Demo en Vivo — Flujo End-to-End</span>
+          <div class="border border-line bg-canvas overflow-hidden">
+            <video id="system-drawer-video" class="aspect-video w-full block bg-black" controls playsinline preload="metadata"></video>
+          </div>
+          <p id="system-drawer-video-caption" class="font-mono text-xs text-ink-secondary mt-2.5 leading-relaxed"></p>
+        </div>
+
+        <!-- 04. Engineering Decisions -->
         <div>
-          <span data-i18n="systems.block3Label" class="font-mono text-xs text-ink-muted block mb-3 font-semibold">03. Decisiones de Ingeniería</span>
+          <span id="system-drawer-decisions-label" data-i18n="systems.block3Label" class="font-mono text-xs text-ink-muted block mb-3 font-semibold">04. Decisiones de Ingeniería</span>
           <ul id="system-drawer-decisions" class="space-y-3"></ul>
         </div>
 
-        <!-- 04. Stack & Source Code -->
+        <!-- 05. Stack & Source Code -->
         <div class="pt-6 border-t border-line">
-          <span data-i18n="systems.block4Label" class="font-mono text-xs text-ink-muted block mb-3 font-semibold">04. Stack &amp; Código Fuente</span>
+          <span id="system-drawer-stack-label" data-i18n="systems.block4Label" class="font-mono text-xs text-ink-muted block mb-3 font-semibold">05. Stack &amp; Código Fuente</span>
           <div id="system-drawer-stack" class="flex flex-wrap gap-2 mb-5"></div>
           <a id="system-drawer-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-pill"></a>
         </div>
@@ -2047,6 +2056,34 @@
           </li>
         `).join('');
 
+        const demoContainer = document.getElementById('system-drawer-demo-container');
+        const videoEl = document.getElementById('system-drawer-video');
+        const videoCaptionEl = document.getElementById('system-drawer-video-caption');
+        const decisionsLabel = document.getElementById('system-drawer-decisions-label');
+        const stackLabel = document.getElementById('system-drawer-stack-label');
+        const tSys = (window.portfolioTranslations[currentLang] || window.portfolioTranslations.es).systems;
+
+        if (sys.videoUrl && demoContainer && videoEl) {
+          demoContainer.classList.remove('hidden');
+          if (videoEl.getAttribute('src') !== sys.videoUrl) {
+            videoEl.setAttribute('src', sys.videoUrl);
+            videoEl.load();
+          }
+          if (videoCaptionEl) {
+            videoCaptionEl.textContent = (sys.videoCaption && (sys.videoCaption[currentLang] || sys.videoCaption.es)) || '';
+          }
+          if (decisionsLabel) decisionsLabel.textContent = tSys.block3Label;
+          if (stackLabel) stackLabel.textContent = tSys.block4Label;
+        } else if (demoContainer) {
+          demoContainer.classList.add('hidden');
+          if (videoEl) {
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+          }
+          if (decisionsLabel) decisionsLabel.textContent = tSys.block3NoDemoLabel;
+          if (stackLabel) stackLabel.textContent = tSys.block4NoDemoLabel;
+        }
+
         const decisionsEl = document.getElementById('system-drawer-decisions');
         decisionsEl.innerHTML = data.decisions.map((dec) => `
           <li class="p-4 rounded-xl border border-line bg-canvas/60">
@@ -2082,6 +2119,8 @@
       function closeSystemDrawer() {
         if (!systemDrawer) return;
         openSystemId = null;
+        const videoEl = document.getElementById('system-drawer-video');
+        if (videoEl) videoEl.pause();
         systemDrawer.classList.add('translate-x-full');
         systemDrawer.setAttribute('aria-hidden', 'true');
         if (drawer && drawer.classList.contains('translate-x-full')) {

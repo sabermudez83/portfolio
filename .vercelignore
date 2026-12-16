@@ -14,6 +14,8 @@ Portfolio/Corregir/
 
 # Large media files
 *.mp4
+!Portfolio/videos/
+!Portfolio/videos/*.mp4
 *.mov
 Portfolio/Proyectos/Koleston Mes de la Mujer/*.mp4
 

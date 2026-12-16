@@ -13,6 +13,8 @@ Corregir/
 
 # Large media files
 *.mp4
+!videos/
+!videos/*.mp4
 *.mov
 Proyectos/Koleston Mes de la Mujer/*.mp4
 
